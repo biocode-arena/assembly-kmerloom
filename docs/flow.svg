@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1639" viewBox="0 0 480 1639" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How KmerLoom works</title>
+<desc id="figure-description">KmerLoom, assembly: 12 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1638" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">KmerLoom</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">assembly · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<rect x="8" y="486" width="332" height="708" fill="#edf2f3" rx="6" data-loop="0"/>
+<path d="M174,222 V246" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,335 V359" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,466 V490 H226.125 V514" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,603 V627" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,716 V740" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,829 V853" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,942 V966" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1055 V1079" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1186 V1218" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1307 V1331" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1420 V1444" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1551 V1575" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="manifest"/>
+<path d="M332,179 H348 V1262.5 H332" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-bypass="0"/>
+<text x="356" y="724.71" font-size="11" fill="#56657a">Raw long reads</text>
+<rect x="34" y="492" width="186.125" height="16" fill="#edf2f3"/>
+<path d="M27,497 A6,6 0 1,0 28,502 M27,497 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="503.96" font-size="11" fill="#56657a">K=31–127: up to 6 short / 4 long</text>
+<g data-stage="sketch">
+<rect x="16" y="136" width="316" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Count sampled read k-mers</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Read FASTQ; sample canonical 25-mers at 1/4</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">(short) or 21-mers at 1/8 (long).</text>
+<text x="28" y="206.96" font-size="11" fill="#56657a">Drops: non-ACGT; unretained ACGT runs</text>
+</g>
+<g data-stage="depth_cap">
+<rect x="16" y="246" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="265.96" font-size="11" fill="#56657a" font-weight="600">If long-read median &gt;150</text>
+<text x="28" y="288.04" font-size="14" fill="#202c3a" font-weight="600">Cap long-read depth</text>
+<text x="28" y="308.32" font-size="12" fill="#56657a">Keep segments by quality rank ≤150/median</text>
+<text x="28" y="323.32" font-size="12" fill="#56657a">count; retain raw reads for bridging.</text>
+</g>
+<g data-stage="trusted">
+<rect x="16" y="359" width="316" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="378.96" font-size="11" fill="#56657a" font-weight="600">Coverage model</text>
+<text x="28" y="401.04" font-size="14" fill="#202c3a" font-weight="600">Select trusted intervals</text>
+<text x="28" y="421.32" font-size="12" fill="#56657a">Use ≥2 counts and 10 %/20 % of local median</text>
+<text x="28" y="436.32" font-size="12" fill="#56657a">(short/long); keep intervals ≥31 bp.</text>
+<text x="28" y="450.96" font-size="11" fill="#56657a">Drops: unused short-read bases</text>
+</g>
+<g data-stage="solid">
+<rect x="16" y="514" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="533.96" font-size="11" fill="#56657a" font-weight="600">Read error handling</text>
+<text x="28" y="556.04" font-size="14" fill="#202c3a" font-weight="600">Retain solid graph k-mers</text>
+<text x="28" y="576.32" font-size="12" fill="#56657a">Count trusted reads and prior unitigs; weight</text>
+<text x="28" y="591.32" font-size="12" fill="#56657a">unitig hits twice and require ≥2.</text>
+</g>
+<g data-stage="graph">
+<rect x="16" y="627" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="646.96" font-size="11" fill="#56657a" font-weight="600">Graph model</text>
+<text x="28" y="669.04" font-size="14" fill="#202c3a" font-weight="600">Build de Bruijn graphs</text>
+<text x="28" y="689.32" font-size="12" fill="#56657a">Link K−1 overlaps; later K needs K-mer</text>
+<text x="28" y="704.32" font-size="12" fill="#56657a">occurrences ≥25 % of trusted bases.</text>
+</g>
+<g data-stage="internal">
+<rect x="16" y="740" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="759.96" font-size="11" fill="#56657a" font-weight="600">Graph simplification</text>
+<text x="28" y="782.04" font-size="14" fill="#202c3a" font-weight="600">Prune weak internal paths</text>
+<text x="28" y="802.32" font-size="12" fill="#56657a">Mark paths ≤2K k-mers with mean count &lt;0.1×</text>
+<text x="28" y="817.32" font-size="12" fill="#56657a">both flanking branch counts.</text>
+</g>
+<g data-stage="tips">
+<rect x="16" y="853" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="872.96" font-size="11" fill="#56657a" font-weight="600">Graph simplification</text>
+<text x="28" y="895.04" font-size="14" fill="#202c3a" font-weight="600">Remove short tips</text>
+<text x="28" y="915.32" font-size="12" fill="#56657a">Tips &lt;2K bp need count &lt;0.5× other junction</text>
+<text x="28" y="930.32" font-size="12" fill="#56657a">support; spare the longest if all qualify.</text>
+</g>
+<g data-stage="bubbles">
+<rect x="16" y="966" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="985.96" font-size="11" fill="#56657a" font-weight="600">Graph simplification</text>
+<text x="28" y="1008.04" font-size="14" fill="#202c3a" font-weight="600">Remove parallel bubbles</text>
+<text x="28" y="1028.32" font-size="12" fill="#56657a">Keep the strongest similar-length path; cap 4×K</text>
+<text x="28" y="1043.32" font-size="12" fill="#56657a">k-mers, ratio 0.5 short or 1 long/final.</text>
+</g>
+<g data-stage="unitigs">
+<rect x="16" y="1079" width="316" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1098.96" font-size="11" fill="#56657a" font-weight="600">Repeat and path resolution</text>
+<text x="28" y="1121.04" font-size="14" fill="#202c3a" font-weight="600">Spell and save unitigs</text>
+<text x="28" y="1141.32" font-size="12" fill="#56657a">Spell paths and cycles after ≤6 cleanups; at</text>
+<text x="28" y="1156.32" font-size="12" fill="#56657a">final K, trim ends and save ≥500 bp.</text>
+<text x="28" y="1170.96" font-size="11" fill="#56657a">Drops: short-read contigs &lt;500 bp</text>
+</g>
+<g data-stage="bridge">
+<rect x="16" y="1218" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1237.96" font-size="11" fill="#56657a" font-weight="600">Repeat and path resolution · If long</text>
+<text x="28" y="1260.04" font-size="14" fill="#202c3a" font-weight="600">Bridge repeats with long reads</text>
+<text x="28" y="1280.32" font-size="12" fill="#56657a">Skip repeats; mutual joins need ≥3 links, ≥3 %</text>
+<text x="28" y="1295.32" font-size="12" fill="#56657a">end support and ≤20 % competition.</text>
+</g>
+<g data-stage="consensus">
+<rect x="16" y="1331" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1350.96" font-size="11" fill="#56657a" font-weight="600">Consensus and polishing · If long, gap&gt;0</text>
+<text x="28" y="1373.04" font-size="14" fill="#202c3a" font-weight="600">Fill positive gaps</text>
+<text x="28" y="1393.32" font-size="12" fill="#56657a">Use banded alignment of 3–8 extra reads; vote</text>
+<text x="28" y="1408.32" font-size="12" fill="#56657a">on bases/indels or copy the backbone gap.</text>
+</g>
+<g data-stage="save_joined">
+<rect x="16" y="1444" width="316" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1463.96" font-size="11" fill="#56657a" font-weight="600">If long reads</text>
+<text x="28" y="1486.04" font-size="14" fill="#202c3a" font-weight="600">Trim and save joined contigs</text>
+<text x="28" y="1506.32" font-size="12" fill="#56657a">Trim connected ends by (K−1)/2 unless length</text>
+<text x="28" y="1521.32" font-size="12" fill="#56657a">falls below 500 bp; replace FASTA.</text>
+<text x="28" y="1535.96" font-size="11" fill="#56657a">Drops: contigs &lt;500 bp</text>
+</g>
+<g data-input="manifest">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Read manifest</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">TSV: technology, FASTQ paths</text>
+</g>
+<g>
+<rect x="16" y="1575" width="316" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="174" y="1595.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Contigs</text>
+<text x="174" y="1612.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA, at least 500 bp</text>
+</g>
+</svg>

@@ -1,0 +1,945 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "KmerLoom",
+  "category": "assembly",
+  "source": {
+    "files": [
+      "build.sh",
+      "run.sh",
+      "src/bridge.h",
+      "src/common.h",
+      "src/graph.h",
+      "src/main.cpp",
+      "src/pebridge.h"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-12"
+  },
+  "inputs": [
+    {
+      "id": "manifest",
+      "label": "Read manifest",
+      "format": "TSV: technology, FASTQ paths",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "assembly",
+      "label": "Contigs",
+      "format": "FASTA, at least 500 bp"
+    }
+  ],
+  "stages": [
+    {
+      "id": "sketch",
+      "title": "Count sampled read k-mers",
+      "detail": "Read FASTQ; sample canonical 25-mers at 1/4 (short) or 21-mers at 1/8 (long).",
+      "methods": [],
+      "condition": null,
+      "drops": "non-ACGT; unretained ACGT runs",
+      "reads": [
+        "manifest"
+      ],
+      "evidence": [
+        {
+          "file": "run.sh",
+          "lines": [
+            5,
+            15
+          ],
+          "snippet": "\"$DIR/bin/kmerloom\" \"$MAN\" \"$OUT\" \"$THR\" \"$TMP\" || rc=$?"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            128,
+            155
+          ],
+          "snippet": "FILE* f = fopen(manifest.c_str(), \"r\");"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            44,
+            65
+          ],
+          "snippet": "if (j - i > bz - ba) { ba = i; bz = j; }"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            57,
+            65
+          ],
+          "snippet": "if (j - i >= (size_t)minlen) {"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            165,
+            166
+          ],
+          "snippet": "const int k1 = (int)envd(\"ASM_K1\", isLong ? 21 : 25);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            165,
+            166
+          ],
+          "snippet": "const int sshift = (int)envd(\"ASM_SSHIFT\", isLong ? 3 : 2);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            184,
+            189
+          ],
+          "snippet": "parse_fastq(files[i], decomp, raw[i], isLong, k1 + 2, !isLong);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            239,
+            252
+          ],
+          "snippet": "u64 h = mix64(f < r ? f : r);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            249,
+            252
+          ],
+          "snippet": "if (__atomic_load_n(&sk[idx], __ATOMIC_RELAXED) < 65535) __atomic_fetch_add(&sk[idx], 1, __ATOMIC_RELAXED);"
+        }
+      ]
+    },
+    {
+      "id": "depth_cap",
+      "title": "Cap long-read depth",
+      "detail": "Keep segments by quality rank ≤150/median count; retain raw reads for bridging.",
+      "methods": [],
+      "condition": "If long-read median >150",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            168,
+            168
+          ],
+          "snippet": "const double ctarget = envd(\"ASM_CTARGET\", isLong ? 150 : 1e9);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            198,
+            205
+          ],
+          "snippet": "hist[s.q[i]] += (double)s.len(i); tot += (double)s.len(i);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            301,
+            312
+          ],
+          "snippet": "double fkeep = ctarget / med;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            306,
+            312
+          ],
+          "snippet": "keep = cumBetter[qb] + u * binFrac[qb] <= fkeep;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            363,
+            365
+          ],
+          "snippet": "if (!doBridge) {"
+        }
+      ]
+    },
+    {
+      "id": "trusted",
+      "title": "Select trusted intervals",
+      "detail": "Use ≥2 counts and 10 %/20 % of local median (short/long); keep intervals ≥31 bp.",
+      "methods": [
+        "coverage_model/abundance_adaptive_seeding/abundance_adaptive_kmer_selection"
+      ],
+      "condition": null,
+      "drops": "unused short-read bases",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            167,
+            169
+          ],
+          "snippet": "const double ratio = envd(\"ASM_RATIO\", isLong ? 0.2 : 0.1);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            169,
+            169
+          ],
+          "snippet": "const int KMIN = 31;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            295,
+            301
+          ],
+          "snippet": "if (mate && c16 > 0 && c16 < 65535 && std::binary_search(mh.begin(), mh.end(), h)) c16--;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            316,
+            332
+          ],
+          "snippet": "size_t nw = std::max<u64>(1, L / 2000);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            324,
+            332
+          ],
+          "snippet": "double t = std::max(2.0, ratio * m);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            338,
+            341
+          ],
+          "snippet": "if (z - a < KMIN) return;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            343,
+            358
+          ],
+          "snippet": "bool strong = sv[i].cnt >= thr[w];"
+        }
+      ]
+    },
+    {
+      "id": "solid",
+      "title": "Retain solid graph k-mers",
+      "detail": "Count trusted reads and prior unitigs; weight unitig hits twice and require ≥2.",
+      "methods": [
+        "read_error_handling/kmer_based_correction/solid_kmer_filtering"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            172,
+            176
+          ],
+          "snippet": "pr.minc = (int)envd(\"ASM_MINC\", 2);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            172,
+            176
+          ],
+          "snippet": "pr.ctgMin = (int)envd(\"ASM_CTGMIN\", pr.minc);"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            263,
+            265
+          ],
+          "snippet": "if (contigs) partition_store(*contigs, K, m, true, pf);"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            276,
+            276
+          ],
+          "snippet": "int minc = pr.minc, cmult = pr.ctgMin;"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            301,
+            310
+          ],
+          "snippet": "int mult = (h & 0x8000) ? cmult : 1;"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            316,
+            324
+          ],
+          "snippet": "if (j - i >= (size_t)minc) {"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "title": "Build de Bruijn graphs",
+      "detail": "Link K−1 overlaps; later K needs K-mer occurrences ≥25 % of trusted bases.",
+      "methods": [
+        "graph_model/de_bruijn_graph/iterative_multi_k_de_bruijn"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            378,
+            379
+          ],
+          "snippet": "} else if (isLong) cand = {31, 61, 91, 127};"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            378,
+            379
+          ],
+          "snippet": "else cand = {31, 51, 71, 91, 111, 127};"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            381,
+            391
+          ],
+          "snippet": "double minFrac = envd(\"ASM_KFRAC\", 0.25);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            383,
+            391
+          ],
+          "snippet": "if (c == 0 || km[c] >= minFrac * (double)tb) klist.push_back(K);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            407,
+            422
+          ],
+          "snippet": "dispatch(K, reads, cs, pr, next, ki + 1 == klist.size());"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            353,
+            366
+          ],
+          "snippet": "if (find(a < c ? a : c) >= 0) adj |= (u8)(1 << bb);"
+        }
+      ]
+    },
+    {
+      "id": "internal",
+      "title": "Prune weak internal paths",
+      "detail": "Mark paths ≤2K k-mers with mean count <0.1× both flanking branch counts.",
+      "methods": [
+        "graph_simplification/coverage_guided_pruning/local_relative_coverage_pruning"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            173,
+            173
+          ],
+          "snippet": "pr.lowRatio = envd(\"ASM_LOWRATIO\", 0.1);"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            525,
+            531
+          ],
+          "snippet": "u.sIn == 1 && u.eOut == 1 && u.pOut >= 2 && u.nIn >= 2"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            525,
+            531
+          ],
+          "snippet": "if (u.nk <= (u32)(2 * K) && u.cov < pr.lowRatio * std::min(u.pc, u.nc)) { rem[i] = 1; nlow++; }"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            573,
+            574
+          ],
+          "snippet": "for (size_t i = 0; i < n; i++) if (rem[i]) remove_unitig(unis[i]);"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            582,
+            588
+          ],
+          "snippet": "size_t nrem = clean_round(unis, pr, !last, final);"
+        }
+      ]
+    },
+    {
+      "id": "tips",
+      "title": "Remove short tips",
+      "detail": "Tips <2K bp need count <0.5× other junction support; spare the longest if all qualify.",
+      "methods": [
+        "graph_simplification/dead_end_and_bubble_removal/tip_removal"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            174,
+            175
+          ],
+          "snippet": "pr.tipMul = envd(\"ASM_TIPMUL\", 2.0);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            174,
+            175
+          ],
+          "snippet": "pr.tipRatio = envd(\"ASM_TIPRATIO\", 0.5);"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            511,
+            511
+          ],
+          "snippet": "u32 tipK = (u32)(pr.tipMul * K) - K + 1;"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            520,
+            523
+          ],
+          "snippet": "if (u.cov < pr.tipRatio * ((double)u.nc - u.cov)) tips.push_back({u.sk ^ 1, (u32)i, u.nIn});"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            539,
+            546
+          ],
+          "snippet": "if (a.nk > b.nk || (a.nk == b.nk && a.cov > b.cov)) spare = t;"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            539,
+            546
+          ],
+          "snippet": "for (size_t t = i; t < j; t++) if (t != spare) { if (!rem[tips[t].idx]) ntip++; rem[tips[t].idx] = 1; }"
+        }
+      ]
+    },
+    {
+      "id": "bubbles",
+      "title": "Remove parallel bubbles",
+      "detail": "Keep the strongest similar-length path; cap 4×K k-mers, ratio 0.5 short or 1 long/final.",
+      "methods": [
+        "graph_simplification/dead_end_and_bubble_removal/bubble_removal"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            178,
+            179
+          ],
+          "snippet": "pr.bubRatio = envd(\"ASM_BUBRATIO\", isLong ? 1.0 : 0.5);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            178,
+            179
+          ],
+          "snippet": "pr.bubRatioFinal = envd(\"ASM_BUBRATIO_FINAL\", 1.0);"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            16,
+            16
+          ],
+          "snippet": "double bubMul = 4.0;"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            509,
+            512
+          ],
+          "snippet": "const double br = final ? pr.bubRatioFinal : pr.bubRatio;"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            525,
+            529
+          ],
+          "snippet": "if (u.nk <= bubK) {"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            549,
+            566
+          ],
+          "snippet": "if (x.cov != y.cov) return x.cov > y.cov;"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            555,
+            574
+          ],
+          "snippet": "d <= std::max<u32>(4, nk0 / 8) && bubs[t].cov <= br * bubs[keep].cov"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            573,
+            574
+          ],
+          "snippet": "for (size_t i = 0; i < n; i++) if (rem[i]) remove_unitig(unis[i]);"
+        }
+      ]
+    },
+    {
+      "id": "unitigs",
+      "title": "Spell and save unitigs",
+      "detail": "Spell paths and cycles after ≤6 cleanups; at final K, trim ends and save ≥500 bp.",
+      "methods": [
+        "repeat_and_path_resolution/path_selection/unitig_extraction"
+      ],
+      "condition": null,
+      "drops": "short-read contigs <500 bp",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            177,
+            181
+          ],
+          "snippet": "pr.rounds = (int)envd(\"ASM_ROUNDS\", 6);"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            380,
+            393
+          ],
+          "snippet": "if (__builtin_popcount(on) != 1) break;"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            383,
+            393
+          ],
+          "snippet": "if (__builtin_popcount(outnib(nx.slot, 1 - nx.o)) != 1) break;"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            455,
+            461
+          ],
+          "snippet": "if (tab[i].cnt == 0 || (tab[i].flag & (F_DEL | F_VIS))) continue;"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            582,
+            588
+          ],
+          "snippet": "size_t nrem = clean_round(unis, pr, !last, final);"
+        },
+        {
+          "file": "src/graph.h",
+          "lines": [
+            607,
+            620
+          ],
+          "snippet": "walk(st, u2, forced, &out[i].seq);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            177,
+            177
+          ],
+          "snippet": "pr.minLen = (size_t)envd(\"ASM_MINLEN\", 500);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            440,
+            462
+          ],
+          "snippet": "if (!writeFasta(contigs)) return 1;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            449,
+            451
+          ],
+          "snippet": "size_t a = c.lconn ? trim : 0, z = c.rconn ? L - trim : L;"
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "title": "Bridge repeats with long reads",
+      "detail": "Skip repeats; mutual joins need ≥3 links, ≥3 % end support and ≤20 % competition.",
+      "methods": [
+        "repeat_and_path_resolution/read_path_resolution/long_read_repeat_bridging"
+      ],
+      "condition": "If long",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            145,
+            145
+          ],
+          "snippet": "if (col[1] == \"ont\" || col[1] == \"hifi\" || col[1] == \"pacbio\" || col[1] == \"nanopore\") isLong = true;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            228,
+            229
+          ],
+          "snippet": "const bool doBridge = (isLong && envd(\"ASM_BRIDGE\", 1) != 0) || doPE;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            474,
+            481
+          ],
+          "snippet": "bridge_long(contigs, raw, Kf, pr.minLen, bp, bridged);"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            129,
+            129
+          ],
+          "snippet": "if (unitigs[i].seq.size() >= minLen) anchors.push_back((u32)i);"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            145,
+            162
+          ],
+          "snippet": "if (keys[p] == cn) { vals[p] = DUP; break; }"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            175,
+            205
+          ],
+          "snippet": "if (hits.size() < (size_t)bp.minHits) continue;"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            301,
+            307
+          ],
+          "snippet": "ps[i + 1].n >= std::max<u32>(bp.minSupport, (u32)ceil(bp.dom * top))"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            314,
+            323
+          ],
+          "snippet": "if (repeat[ttr[t][i].aid]) continue;"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            344,
+            346
+          ],
+          "snippet": "n >= (size_t)bp.minSupport && best[lo] == (long)hi && best[hi] == (long)lo"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            344,
+            346
+          ],
+          "snippet": "n >= bp.relSupport * tot1[lo] && n >= bp.relSupport * tot1[hi] &&"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            344,
+            346
+          ],
+          "snippet": "secondN[lo] <= bp.dom * n && secondN[hi] <= bp.dom * n) {"
+        }
+      ]
+    },
+    {
+      "id": "consensus",
+      "title": "Fill positive gaps",
+      "detail": "Use banded alignment of 3–8 extra reads; vote on bases/indels or copy the backbone gap.",
+      "methods": [
+        "consensus_and_polishing/read_pileup_consensus/pileup_majority_consensus"
+      ],
+      "condition": "If long, gap>0",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            479,
+            479
+          ],
+          "snippet": "bp.consensus = envd(\"ASM_CONSENSUS\", 1) != 0;"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            37,
+            38
+          ],
+          "snippet": "long w = 40 + std::labs(n - m) + n / 40;"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            93,
+            94
+          ],
+          "snippet": "for (auto& C : others) if (band_vote(B, C, cnt, ins)) nv++;"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            93,
+            94
+          ],
+          "snippet": "if (nv < 4) return false;"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            99,
+            107
+          ],
+          "snippet": "if (ins[i].size() * 2 > (size_t)nv) {"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            111,
+            114
+          ],
+          "snippet": "for (int x = 0; x < 5; x++) if (x != bb && cnt[i][x] > bestc) { best = x; bestc = cnt[i][x]; }"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            359,
+            361
+          ],
+          "snippet": "if (cs.size() > 8) cs.resize(8);"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            526,
+            528
+          ],
+          "snippet": "const ReadStore& st = raw[l.store];"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            539,
+            542
+          ],
+          "snippet": "if (bp.consensus && l.ra >= (u32)F && (u64)l.rb + F <= L && jc[jlo].size() >= 3) {"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            560,
+            565
+          ],
+          "snippet": "if (gap_consensus(B, others, F, fill)) { done = true; ncons++; }"
+        },
+        {
+          "file": "src/bridge.h",
+          "lines": [
+            563,
+            565
+          ],
+          "snippet": "for (u64 x = l.ra; x < l.rb && x < L; x++) fill.push_back(\"ACGT\"[st.get(off + x)]);"
+        }
+      ]
+    },
+    {
+      "id": "save_joined",
+      "title": "Trim and save joined contigs",
+      "detail": "Trim connected ends by (K−1)/2 unless length falls below 500 bp; replace FASTA.",
+      "methods": [],
+      "condition": "If long reads",
+      "drops": "contigs <500 bp",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            439,
+            451
+          ],
+          "snippet": "int trim = (Kf - 1) / 2;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            447,
+            451
+          ],
+          "snippet": "if (L < minLen) continue;"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            450,
+            451
+          ],
+          "snippet": "if (z <= a || z - a < minLen) { a = 0; z = L; }"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            452,
+            458
+          ],
+          "snippet": "fwrite(c.seq.data() + a, 1, z - a, o);"
+        },
+        {
+          "file": "src/main.cpp",
+          "lines": [
+            481,
+            484
+          ],
+          "snippet": "if (!writeFasta(contigs)) return 1;"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "sketch"
+    ],
+    [
+      "depth_cap"
+    ],
+    [
+      "trusted"
+    ],
+    [
+      "solid"
+    ],
+    [
+      "graph"
+    ],
+    [
+      "internal"
+    ],
+    [
+      "tips"
+    ],
+    [
+      "bubbles"
+    ],
+    [
+      "unitigs"
+    ],
+    [
+      "bridge"
+    ],
+    [
+      "consensus"
+    ],
+    [
+      "save_joined"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 3,
+      "last_row": 8,
+      "label": "K=31–127: up to 6 short / 4 long"
+    }
+  ],
+  "bypass": [
+    {
+      "from": "sketch",
+      "to": "bridge",
+      "label": "Raw long reads"
+    }
+  ]
+}
