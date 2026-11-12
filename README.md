@@ -22,19 +22,12 @@ Rank 1 of 23 in the assembly Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How KmerLoom works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot.*
 
-KmerLoom uses one CPU graph engine for short and long reads.
-It packs sequences into two-bit storage and counts sampled canonical k-mers in a sketch.
-Local abundance thresholds select trusted read segments; long reads above the target depth are subsampled with a preference for higher-quality reads.
-The assembler then builds de Bruijn graphs across increasing k values: default candidates are 31, 51, 71, 91, 111 and 127 for short reads, and 31, 61, 91 and 127 for long reads.
-Candidate values are retained according to the amount of trusted sequence that can supply k-mers.
-Minimizers partition super-k-mers into temporary files for sorting and counting.
-Solid k-mers form a hash-table graph, with contigs carried forward between iterations.
-Repeated unitig extraction and coverage-based cleanup remove short tips, competing bubbles and low-coverage unitigs.
-Long-read mode threads raw reads through unique sampled anchor k-mers, skips repeat anchors, and joins mutually preferred ends supported by at least three reads.
-Gaps use a banded-alignment consensus when enough supporting reads align, otherwise a representative read.
-Paired-end bridging and graph-guided gap filling are disabled by default.
-FASTA output retains contigs of at least 500 bases by default; the wrapper keeps any nonempty contig file and returns zero after a program error.
-Such output can lack completed long-read bridging.
+- Selects trusted read segments by local abundance, favoring higher-quality long reads when subsampling
+- Uses default k candidates 31, 51, 71, 91, 111 and 127 for short reads and 31, 61, 91 and 127 for long reads
+- Joins mutually preferred long-read ends with at least three supporting reads through unique sampled anchor k-mers
+- Fills gaps with banded-alignment consensus when enough reads align, otherwise a representative read
+- Disables paired-end bridging and graph-guided gap filling by default
+- Keeps nonempty output after program errors, so default FASTA contigs of at least 500 bases may lack completed bridging
 
 ## Design compared with established tools
 

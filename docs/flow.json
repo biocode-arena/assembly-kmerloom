@@ -241,7 +241,7 @@
     {
       "id": "solid",
       "title": "Retain solid graph k-mers",
-      "detail": "Count trusted reads and prior unitigs; weight unitig hits twice and require ≥2.",
+      "detail": "Count trusted reads and prior unitigs; weight unitig hits twice and require counts ≥2.",
       "methods": [
         "read_error_handling/kmer_based_correction/solid_kmer_filtering"
       ],
@@ -477,7 +477,7 @@
     {
       "id": "bubbles",
       "title": "Remove parallel bubbles",
-      "detail": "Keep the strongest similar-length path; cap 4×K k-mers, ratio 0.5 short or 1 long/final.",
+      "detail": "Keep the strongest similar-length path; cap 4×K k-mers, coverage ratio 0.5 short or 1 long/final.",
       "methods": [
         "graph_simplification/dead_end_and_bubble_removal/bubble_removal"
       ],

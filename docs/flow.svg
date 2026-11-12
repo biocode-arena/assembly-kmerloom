@@ -51,7 +51,7 @@
 <text x="28" y="533.96" font-size="11" fill="#56657a" font-weight="600">Read error handling</text>
 <text x="28" y="556.04" font-size="14" fill="#202c3a" font-weight="600">Retain solid graph k-mers</text>
 <text x="28" y="576.32" font-size="12" fill="#56657a">Count trusted reads and prior unitigs; weight</text>
-<text x="28" y="591.32" font-size="12" fill="#56657a">unitig hits twice and require ≥2.</text>
+<text x="28" y="591.32" font-size="12" fill="#56657a">unitig hits twice and require counts ≥2.</text>
 </g>
 <g data-stage="graph">
 <rect x="16" y="627" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
@@ -79,7 +79,7 @@
 <text x="28" y="985.96" font-size="11" fill="#56657a" font-weight="600">Graph simplification</text>
 <text x="28" y="1008.04" font-size="14" fill="#202c3a" font-weight="600">Remove parallel bubbles</text>
 <text x="28" y="1028.32" font-size="12" fill="#56657a">Keep the strongest similar-length path; cap 4×K</text>
-<text x="28" y="1043.32" font-size="12" fill="#56657a">k-mers, ratio 0.5 short or 1 long/final.</text>
+<text x="28" y="1043.32" font-size="12" fill="#56657a">k-mers, coverage ratio 0.5 short or 1 long/final.</text>
 </g>
 <g data-stage="unitigs">
 <rect x="16" y="1079" width="316" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
